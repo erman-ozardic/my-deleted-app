@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  pull_request:
+    branches: ["**"]
+  push:
+    branches: [main, develop]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build Placeholder
+        run: echo "Fill in build steps for your project type"
+
+  claude-code-review:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    needs: build
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Get PR Diff
+        id: diff
+        run: |
+          git diff origin/${{ github.base_ref }}...HEAD > pr_diff.txt
+          echo "diff_length=$(wc -c < pr_diff.txt)" >> $GITHUB_OUTPUT
+      - name: Claude Code Review
+        if: steps.diff.outputs.diff_length > 0
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          DIFF=$(cat pr_diff.txt | head -c 8000)
+          REVIEW=$(curl -s https://api.anthropic.com/v1/messages \
+            -H 'Content-Type: application/json' \
+            -H "x-api-key: $ANTHROPIC_API_KEY" \
+            -H 'anthropic-version: 2023-06-01' \
+            -d "{\"model\":\"claude-sonnet-4-6\",\"max_tokens\":1000,\"messages\":[{\"role\":\"user\",\"content\":\"Review this code diff. List bugs, performance issues, security vulnerabilities and best practice violations.\\n\\n$DIFF\"}]}" \
+            | jq -r '.content[0].text')
+          curl -s -X POST \
+            -H "Authorization: token $GITHUB_TOKEN" \
+            -H 'Content-Type: application/json' \
+            -d "{\"body\":\"## Claude AI Code Review\\n\\n$REVIEW\"}" \
+            "https://api.github.com/repos/$REPO/issues/$PR_NUMBER/comments"

@@ -1,0 +1,86 @@
+# Build outputs
+build/
+dist/
+out/
+target/
+bin/
+obj/
+*.class
+*.o
+*.a
+*.so
+*.dll
+*.exe
+*.pdb
+
+# Dependencies
+node_modules/
+vendor/
+.gradle/
+Pods/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.suo
+*.user
+*.sln.docstates
+.vs/
+*.swp
+*~
+.project
+.classpath
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Logs
+*.log
+*.tmp
+*.temp
+*.cache
+.cache/
+coverage/
+
+# Unity
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+*.pidb.meta
+*.pdb.meta
+
+# Android
+*.apk
+*.aab
+local.properties
+captures/
+
+# iOS
+*.xcworkspace
+xcuserdata/
+DerivedData/
+
+# .NET / C#
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+*.nupkg
+packages/
